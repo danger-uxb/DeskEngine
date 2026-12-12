@@ -2,7 +2,7 @@
 
 A new Windows program that plays *Indiana Jones and his Desktop Adventures* (LucasArts, 1996) on today's 64-bit Windows, from your own copy of the game. The original is a 16-bit Windows 3.1 program that Windows 10 and 11 can no longer run. DeskEngine is written from scratch in C++ with SDL2; it contains no code, pictures, sounds or text from the original game, and reads everything it needs from your copy each time it starts.
 
-A Smaller Hammer app. **Version 1.0.** A user guide comes with it (`DeskEngine_UserGuide_v11.docx`, beside the program).
+A Smaller Hammer app. **Version 1.0.1.** A user guide comes with it (`DeskEngine_UserGuide_v11.docx`, beside the program).
 
 **You need your own copy of the original game.** DeskEngine uses its `DESKTOP.DAW` and `DESKADV.EXE` (and, for sound, its `.WAV` and `.MID` files). None of them are included here, and none ever will be.
 
@@ -103,12 +103,12 @@ F12 saves a screenshot (PNG) of exactly what the window shows in `screenshots\`.
 |---|---|
 | Mouse over a screen | Show its details in the panel on the right |
 | Click a screen | Open it full size |
-| Enter | Play: start walking from the town |
-| N | New world with a random seed |
-| S | Cycle the world size (small, medium, large) and regenerate the same seed |
+| Enter | Back to the game in progress, or start one in the town |
+| N | New world with a random seed (ends the game in progress) |
+| S | Cycle the world size (small, medium, large) and regenerate the same seed (ends the game in progress) |
 | Tab | Open the zone browser |
 | F12 | Save a screenshot (BMP) in `screenshots\` |
-| Esc | Quit |
+| Esc | Back to the game in progress; with no game (a `--dev` start), asks before quitting |
 
 Each square on the map is a miniature of the real screen, with the items the generator placed drawn in. The border colour shows the screen's role:
 
@@ -283,6 +283,8 @@ Results at v0.5:
 - Every travel screen in 600 worlds (553 rides) and the teleporter rerun: as at v0.4. Movement comparison rerun: all identical, the same totals as at v0.3.
 
 ## Version history
+
+Version 1.0.1 fixes Esc on the world map, which quit DeskEngine at once without asking. The world map (Debug > World Map, or Esc in the game with `--dev`) now leaves the game waiting: Esc or Enter goes back to it, and only with no game in progress does Esc offer to quit, with the usual question. Opening the world map no longer throws the game away; N and S there, which build another world, still do.
 
 Version 1.0 is v0.7 fix11 renamed for release, with three changes for publishing: the hidden joke's line is now read from your own `DESKADV.EXE` like the game's other text (it was written into the source), the fallback messages used when that text can't be read are DeskEngine's own words, and the About box says DeskEngine is not affiliated with the game's owners.
 

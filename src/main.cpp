@@ -64,7 +64,7 @@ constexpr int kWinH = kViewH;
 // The window's picture at the original's own size ("1x"): a menu bar over the play
 // area and panel at half the coordinates above. Window sizes are whole multiples.
 constexpr int kCanvasW = kWinW / 2, kMenuH = 12, kCanvasH = kWinH / 2 + kMenuH;   // 448 x 300
-const char* kVersion = "1.0";
+const char* kVersion = "1.0.1";
 constexpr int kMapCell = 54;                 // one screen on the map: 18 tiles x 3 px
 constexpr int kMapX = 18, kMapY = 18;
 
@@ -495,7 +495,7 @@ struct App {
 
     // On the way out: the world for Continue, and the window's place.
     void onExit() {
-        if (!iniPath.empty() && play && view == View::Play && !title) {            // not before the game has begun
+        if (!iniPath.empty() && play && !title) {            // not before the game has begun
             if (da::SaveGame::canSave(*play)) {
                 const std::vector<uint8_t> b = da::SaveGame::save(*play, int64_t(std::time(nullptr)));
                 if (FILE* f = std::fopen(autoPath().c_str(), "wb")) { std::fwrite(b.data(), 1, b.size(), f); std::fclose(f); }
@@ -1659,7 +1659,7 @@ struct App {
                 playMsg = "TEST - THE MAP"; playMsgTile = 0x1BB;
                 break;
             }
-            case C_DevMap: if (devMode) { view = View::World; audio.stopMusic(); play.reset(); } break;
+            case C_DevMap: if (devMode) view = View::World; break;                 // the game waits; Esc goes back to it
             case C_DevZones: if (devMode) view = View::Zones; break;
             default: break;
         }
@@ -2507,11 +2507,18 @@ int main(int argc, char** argv) {
             if (k == SDLK_h) { app.showHotspots = !app.showHotspots; continue; }
             switch (app.view) {
                 case View::World:
-                    if (k == SDLK_ESCAPE) app.running = false;
+                    if (k == SDLK_ESCAPE) {                                     // back to the game, or (no game yet) ask to quit
+                        if (app.play) app.view = View::Play;
+                        else app.command(App::C_Exit);
+                    }
                     else if (k == SDLK_TAB) app.view = View::Zones;
-                    else if (k == SDLK_n) app.newWorld(uint32_t(std::rand()) & 0x7FFF, true);
-                    else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) { app.startPlay(); lastTick = SDL_GetTicks(); }
+                    else if (k == SDLK_n) { app.play.reset(); app.newWorld(uint32_t(std::rand()) & 0x7FFF, true); }   // a new world ends the game
+                    else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) {          // back to the game, or start one
+                        if (app.play) app.view = View::Play; else app.startPlay();
+                        lastTick = SDL_GetTicks();
+                    }
                     else if (k == SDLK_s) {
+                        app.play.reset();
                         app.size = app.size == da::WorldSize::Small ? da::WorldSize::Medium
                                  : app.size == da::WorldSize::Medium ? da::WorldSize::Large : da::WorldSize::Small;
                         app.newWorld(app.world.seed);
@@ -2537,7 +2544,7 @@ int main(int argc, char** argv) {
                     }
                     if (k == SDLK_ESCAPE) {
                         if (app.selected >= 0) app.selected = -1;
-                        else if (app.devStart) { app.view = View::World; app.audio.stopMusic(); app.play.reset(); }
+                        else if (app.devStart) app.view = View::World;          // the game waits on the map
                     }
                     else if (app.play->winScreen() || app.play->loseScreen()) { /* keys do nothing here (1018:877c) */ }
                     else if (k == SDLK_m) { if (!app.play->openMap()) { app.playMsg = "NO MAP TO LOOK AT"; app.playMsgTile = -1; } }
