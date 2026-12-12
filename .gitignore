@@ -1,0 +1,23 @@
+# DeskEngine - Copyright (c) 2026 Smaller Hammer. MIT Licence.
+# Build output
+build/
+build-*/
+__pycache__/
+*.so
+*.o
+# Never commit the original game or anything made from it
+*.DAW
+*.daw
+DESKADV.EXE
+*.WAV
+*.wav
+*.MID
+*.mid
+*.WLD
+*.wld
+DESKADV.INI
+game/
+saves/
+settings/
+screenshots/
+memdump/
